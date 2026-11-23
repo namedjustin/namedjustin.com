@@ -1,0 +1,9 @@
+{
+    "name": "namedjustin/website",
+    "description": "NamedJustin website",
+    "autoload": {
+        "psr-4": {
+            "NamedJustin\\": "./"
+        }
+    }
+}

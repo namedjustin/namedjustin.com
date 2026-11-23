@@ -1,0 +1,133 @@
+:root {
+  --content-background-color: #ffffff;
+  background-color: #facdfd;
+}
+
+body {
+  height: 100vh;
+  width: 66%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+header, footer {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+}
+
+footer {
+  align-items: flex-end;
+  padding: 16px;
+  gap: 16px;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  
+  h1, h3, nav {
+    margin: 0;
+  }
+  
+  nav {
+    display: flex;
+    gap: 16px;
+  }
+}
+
+.button {
+  background: none;
+  border: none;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  
+  &.active {
+    background-color: var(--content-background-color);
+  }
+}
+
+main {
+  background-color: var(--content-background-color);
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.home {
+  
+  p {
+    padding: 8px;
+    text-align: center;
+  }
+}
+
+.game {
+  display: grid;
+  grid-template-columns: 256px 1fr;
+  
+  .description {
+    text-align: left;
+  }
+}
+
+.composer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 8px;
+  padding-left: 25%;
+  padding-right: 25%;
+  textarea {
+    flex: 1;
+    min-height: 0;
+    resize: none;
+  }
+  .content-container {
+    align-self: stretch;
+    height: 33%;
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.error {
+  color: red;
+  
+  p {
+    padding: 0px;
+    text-align: center;
+  }
+}
+
+.login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px;
+}
+
+.password-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  p {
+    margin: 0;
+  }
+}
+
+.password-container {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}

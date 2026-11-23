@@ -1,0 +1,7 @@
+RewriteEngine On
+
+# Allow assets to load normally
+RewriteCond %{REQUEST_FILENAME} !-f
+
+# Everything else redirects to index.php
+RewriteRule ^ index.php [L]
