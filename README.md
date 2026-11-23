@@ -2,7 +2,7 @@ NamedJustin.com source code.
 
 Requirements
 - Web server with PHP support
-- PHP configured with PDO SQLite support
+- PHP with the PDO MySQL extension enabled
 
 Setup
 - Copy databaseConfig.example.php to databaseConfig.php and configure it.
