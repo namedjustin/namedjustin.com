@@ -1,29 +1,26 @@
 <?php
 
+declare(strict_types=1);
+
 require_once __DIR__ . '/vendor/autoload.php';
 
-session_start();
+use App\Core\Database;
+use App\Core\Paths;
+use App\Core\Session;
+use App\DTO\BootstrapData;
+use App\DTO\DatabaseConfig;
 
-// Establish the database connection.
-$getDb = function (): PDO {
-    static $pdo = null;
-    if ($pdo === null) {
-        $pdo = require __DIR__ . '/config/database.php';
-    }
-    return $pdo;
-};
+$session = new Session();
+$session->start();
 
-// Grab manifest, so controllers can attach generated js and stylesheets to their views.
-$manifestPath = dirname(__DIR__) . '/public_html/dist/.vite/manifest.json';
-$manifest = json_decode(
-    file_get_contents($manifestPath),
-    true
+/** @var DatabaseConfig $config */
+$config = require Paths::DB_CONFIG;
+$db = new Database($config);
+
+$routes = require Paths::ROUTES;
+
+return new BootstrapData(
+    db: fn(): PDO => $db->getConnection(),
+    session: $session,
+    routes: $routes,
 );
-
-$routes = require __DIR__ . '/config/routes.php';
-
-return [
-    'db' => $getDb,
-    'manifest' => $manifest,
-    'routes' => $routes
-];

@@ -1,54 +1,148 @@
 <?php
 
-namespace NamedJustin\Controllers;
+declare(strict_types=1);
 
-use NamedJustin\Core\ViewContext;
-use NamedJustin\Models\LoginModel;
-use NamedJustin\Enums\LoginResult;
-use PDO;
+namespace App\Controllers;
+
+use App\Core\Session;
+use App\Core\ViewRenderer;
+use App\DTO\ComposerViewModel;
+use App\DTO\LoginViewModel;
+use App\Enums\LoginResult;
+use App\Models\BlogPostModel;
+use App\Models\LoginModel;
+use Override;
 use RuntimeException;
 
-class AdminController extends BaseController
+final readonly class AdminController extends BaseController
 {
-    private LoginModel $loginModel;
+    public function __construct(
+        private ViewRenderer $viewRenderer,
+        private BlogPostModel $blogPostModel,
+        private LoginModel $loginModel,
+        private Session $session,
+    ) {}
 
-    public function __construct(ViewContext $context, PDO $db)
+    #[Override]
+    protected function actions(): array
     {
-        parent::__construct($context);
-
-        $this->loginModel = new LoginModel($db);
+        return [
+            'dashboard' => [
+                'GET' => $this->displayDashboard(...),
+            ],
+            'composer' => [
+                'GET' => $this->displayComposer(...),
+                'POST' => $this->saveBlogPost(...),
+            ],
+            'deletePost' => [
+                'POST' => $this->deleteBlogPost(...),
+            ],
+            'login' => [
+                'GET' => $this->displayLogin(...),
+                'POST' => $this->authenticate(...),
+            ],
+        ];
     }
 
-    public function handleRequest(): void
+    private function displayDashboard(bool $sendBody): void
     {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $password = $_POST['password'] ?? '';
+        $this->requireAuth();
+        // Not ready yet (no view to display)
+    }
 
-            $loginResult = $this->loginModel->verifyCredentials($password);
+    private function displayComposer(bool $sendBody): void
+    {
+        $this->requireAuth();
 
-            switch ($loginResult) {
-                case LoginResult::Locked:
-                    $error = 'Locked, try again later.';
-                    $this->renderView('admin/index', ['error' => $error]);
-                    return;
-                case LoginResult::IncorrectPassword:
-                    $error = 'Incorrect password.';
-                    $this->renderView('admin/index', ['error' => $error]);
-                    return;
-                case LoginResult::Success:
-                    session_regenerate_id(true);
-                    $_SESSION['loggedIn'] = true;
-
-                    header('Location: /admin/composer');
-                    exit;
-                default:
-                    throw new RuntimeException('Unexpected login result.');
-            }
+        if ($sendBody) {
+            $this->viewRenderer->render(
+                'admin/composer',
+                // The ComposerViewData params should be related to the blog post.
+                // If it's a new blog post, there shouldn't really be any params.
+                // If it's an existing blog post, the params should be the title, date, and content of it.
+                // I could create a BlogPostViewModel and pass that instead of the three params.
+                // Plus, this needs a csrfToken.
+                new ComposerViewModel(null, null, null),
+            );
         }
-        if (!($_SESSION['loggedIn'] ?? false)) {
-            $this->renderView('admin/index');
-            return;
+    }
+
+    private function saveBlogPost(): void
+    {
+        $this->requireAuth();
+        // Not ready yet (did not create BlogPostModel yet)
+    }
+
+    private function deleteBlogPost(): void
+    {
+        $this->requireAuth();
+        // Not ready yet (did not create BlogPostModel yet)
+    }
+
+    private function displayLogin(bool $sendBody): void
+    {
+        if ($this->session->getBool('logged_in')) {
+            header('Location: /admin', true, 303);
+            exit;
         }
-        $this->renderView('admin/composer');
+
+        $csrfToken = $this->session->getCsrfToken();
+
+        if ($sendBody) {
+            $error = $this->session->flashString('login_error');
+
+            $this->viewRenderer->render(
+                'admin/login',
+                new LoginViewModel(
+                    $csrfToken,
+                    $error,
+                ),
+            );
+        }
+    }
+
+    private function authenticate(): void
+    {
+        $submittedToken = filter_input(INPUT_POST, 'csrf_token');
+        $submittedToken = is_string($submittedToken) ? $submittedToken : null;
+        if (!$this->session->verifyCsrfToken($submittedToken)) {
+            throw new RuntimeException('CSRF token mismatch.');
+        }
+
+        $password = filter_input(INPUT_POST, 'password');
+        $password = is_string($password) ? $password : '';
+
+        $loginResult = $this->loginModel->verifyCredentials($password);
+
+        match ($loginResult) {
+            LoginResult::Locked => $this->onLoginFailed('Locked, try again later.'),
+            LoginResult::IncorrectPassword => $this->onLoginFailed('Incorrect password.'),
+            LoginResult::Success => $this->onLoginSuccess(),
+        };
+    }
+
+    private function requireAuth(): void
+    {
+        if (!$this->session->getBool('logged_in')) {
+            header('Location: /admin/login', true, 303);
+            exit;
+        }
+    }
+
+    private function onLoginFailed(string $error): never
+    {
+        $this->session->set('login_error', $error);
+        header('Location: /admin/login', true, 303);
+        exit;
+    }
+
+    private function onLoginSuccess(): never
+    {
+        $this->session->regenerateId();
+        $this->session->rotateCsrfToken();
+        $this->session->set('logged_in', true);
+
+        header('Location: /admin', true, 303);
+        exit;
     }
 }

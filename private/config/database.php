@@ -1,10 +1,10 @@
 <?php
 
-// Load the config (database credentials)
-$config = require_once __DIR__ . '/databaseConfig.php';
+declare(strict_types=1);
 
-return new PDO(
-    "mysql:host={$config['dbHost']};dbname={$config['dbName']};charset=utf8mb4",
-    $config['dbUser'],
-    $config['dbPass']
-);
+return [
+    'db_host' => 'localhost',
+    'db_name' => 'namedjus75_namedjustin',
+    'db_user' => 'namedjus75_namedjustin_app',
+    'db_pass' => 'Wq6EySpdweNkD2',
+];

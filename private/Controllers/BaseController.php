@@ -1,59 +1,43 @@
 <?php
 
-namespace NamedJustin\Controllers;
+declare(strict_types=1);
 
-use NamedJustin\Core\ViewContext;
+namespace App\Controllers;
 
-abstract class BaseController
+use Closure;
+
+abstract readonly class BaseController
 {
-    protected array $manifest;
+    /**
+     * @return array<string, array{GET?: Closure(bool): void, POST?: Closure(): void}>
+     */
+    abstract protected function actions(): array;
 
-    public function __construct(
-        protected readonly ViewContext $viewContext
-    ) {}
-
-    abstract public function handleRequest(): void;
-
-    protected function renderView(
-        string $viewName,
-        array $data = [],
-        array $entryNames = []
-    ): void {
-        // Every controller will inherit main's layout, style, and controller.
-        $entryNames[] = 'main';
-        extract($data);
-
-        $navItems = $this->viewContext->navItems;
-        $currentRoute = $this->viewContext->currentRoute;
-
-        $viewFile = dirname(__DIR__) . '/views/' . $viewName . '.php';
-        $tags = '';
-
-        foreach ($entryNames as $name)
-        {
-            foreach ($this->viewContext->manifest as $entry) {
-                if ($entry['name'] !== $name) {
-                    continue;
-                }
-                $tags .= $this->buildManifestTagsForEntry($entry); 
-                break;
-            }
-        }
-
-        require dirname(__DIR__) . '/views/layouts/master.php';
-    }
-
-    protected function buildManifestTagsForEntry(array $entry): string
+    final public function handleRequest(string $action = 'index'): void
     {
-        $tags = '';
+        $handlers = $this->actions()[$action] ?? [];
+        $method = $_SERVER['REQUEST_METHOD'] ?? '';
 
-        foreach ($entry['css'] ?? [] as $cssFile) {
-            $tags .= '<link rel="stylesheet" href="/dist/' . $cssFile . '">' . "\n";
+        if (($method === 'GET' || $method === 'HEAD') && isset($handlers['GET'])) {
+            ($handlers['GET'])($method === 'GET');
+            return;
         }
 
-        // For now, don't add scripts. We refactored and basically stopped using TypeScript.
-        #$tags .= '<script type="module" src="/dist/' . $entry['file'] . '"></script>';
+        if ($method === 'POST' && isset($handlers['POST'])) {
+            ($handlers['POST'])();
+            return;
+        }
 
-        return $tags;
+        http_response_code(405);
+        $allowed = [];
+        if (isset($handlers['GET'])) {
+            $allowed[] = 'GET';
+            $allowed[] = 'HEAD';
+        }
+        if (isset($handlers['POST'])) {
+            $allowed[] = 'POST';
+        }
+        header('Allow: ' . implode(', ', $allowed));
+        exit;
     }
 }

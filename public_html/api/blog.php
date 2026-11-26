@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 require_once __DIR__ . '/../bootstrap.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 
-switch($method) {
+switch ($method) {
     case 'GET':
         GetPosts($db);
         break;
@@ -17,7 +19,8 @@ switch($method) {
         break;
 }
 
-function GetPosts($db) {
+function GetPosts($db)
+{
     // Get the next five blog posts from the database.
     $getPostsStmt = $db->prepare('
         SELECT * 
@@ -30,8 +33,8 @@ function GetPosts($db) {
         FROM blog_posts
     ');
     $totalPosts = $totalPostsStmt->fetchColumn();
-    $maxPage = max(0, (int)ceil($totalPosts / 5) - 1);
-    $currentPage = max(0, min($maxPage, (int)($_COOKIE['blogPage'] ?? 0)));
+    $maxPage = max(0, (int) ceil($totalPosts / 5) - 1);
+    $currentPage = max(0, min($maxPage, (int) ($_COOKIE['blogPage'] ?? 0)));
     $offset = $currentPage * 5;
     $getPostsStmt->bindValue(':offset', $offset, PDO::PARAM_INT);
     $getPostsStmt->execute();

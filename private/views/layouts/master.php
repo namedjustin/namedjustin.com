@@ -1,9 +1,16 @@
 <?php
 
-require dirname(__DIR__) . '/partials/header.php';
+use NamedJustin\Core\Paths;
+use NamedJustin\Core\ViewContext;
 
-require $viewFile;
+return function (
+    ViewContext $context,
+    string $viewFile
+): void {
+    $renderHeader = require Paths::HEADER;
+    $renderHeader($context);
 
-echo $tags;
+    require $viewFile;
 
-require dirname(__DIR__) . '/partials/footer.php';
+    require Paths::FOOTER;
+}
