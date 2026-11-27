@@ -13,7 +13,7 @@ abstract readonly class BaseController
      */
     abstract protected function actions(): array;
 
-    final public function handleRequest(string $action = 'index'): void
+    final public function handleRequest(string $action): void
     {
         $handlers = $this->actions()[$action] ?? [];
         $method = $_SERVER['REQUEST_METHOD'] ?? '';

@@ -1,16 +1,22 @@
 <?php
 
-use NamedJustin\Core\Paths;
-use NamedJustin\Core\ViewContext;
+declare(strict_types=1);
 
-return function (
+use App\Core\Paths;
+use App\Core\ViewContext;
+
+return static function (
     ViewContext $context,
-    string $viewFile
+    string $content,
 ): void {
     $renderHeader = require Paths::HEADER;
+    if (!is_callable($renderHeader)) {
+        throw new RuntimeException('Header template must return a callable.');
+    }
+
     $renderHeader($context);
 
-    require $viewFile;
+    echo $content;
 
     require Paths::FOOTER;
-}
+};

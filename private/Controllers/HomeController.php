@@ -5,17 +5,31 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\ViewRenderer;
+use App\DTO\HomeViewModel;
 use App\Models\HomeModel;
+use Override;
 
-class HomeController extends BaseController
+readonly class HomeController extends BaseController
 {
     public function __construct(
         public ViewRenderer $viewRenderer,
-        private readonly HomeModel $model,
+        private readonly HomeModel $homeModel,
     ) {}
 
-    public function handleRequest(): void
+    #[Override]
+    protected function actions(): array
     {
-        $this->renderView('home/index');
+        return [
+            'index' => [
+                'GET' => $this->index(...),
+            ],
+        ];
+    }
+
+    private function index(bool $sendBody): void
+    {
+        if ($sendBody) {
+            $this->viewRenderer->render('home/index', new HomeViewModel());
+        }
     }
 }

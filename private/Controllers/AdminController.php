@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Paths;
 use App\Core\Session;
 use App\Core\ViewRenderer;
+use App\DTO\BlogPost;
 use App\DTO\ComposerViewModel;
+use App\DTO\DashboardViewModel;
 use App\DTO\LoginViewModel;
 use App\Enums\LoginResult;
 use App\Models\BlogPostModel;
@@ -30,12 +33,16 @@ final readonly class AdminController extends BaseController
             'dashboard' => [
                 'GET' => $this->displayDashboard(...),
             ],
-            'composer' => [
-                'GET' => $this->displayComposer(...),
-                'POST' => $this->saveBlogPost(...),
+            'newPost' => [
+                'GET' => $this->displayNewPost(...),
+                'POST' => $this->insertPost(...),
+            ],
+            'editPost' => [
+                'GET' => $this->displayEditPost(...),
+                'POST' => $this->updatePost(...),
             ],
             'deletePost' => [
-                'POST' => $this->deleteBlogPost(...),
+                'POST' => $this->deletePost(...),
             ],
             'login' => [
                 'GET' => $this->displayLogin(...),
@@ -47,42 +54,116 @@ final readonly class AdminController extends BaseController
     private function displayDashboard(bool $sendBody): void
     {
         $this->requireAuth();
-        // Not ready yet (no view to display)
-    }
 
-    private function displayComposer(bool $sendBody): void
-    {
-        $this->requireAuth();
+        $rawPage = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
+        $currentPage = is_int($rawPage) && $rawPage > 0 ? $rawPage : 1;
+
+        $totalPosts = $this->blogPostModel->fetchPostCount();
+        $totalPages = max(1, (int) ceil($totalPosts / BlogPostModel::POSTS_PER_PAGE));
+        $currentPage = (int) min($currentPage, $totalPages);
+
+        $posts = $this->blogPostModel->fetchBlogPostSummaries($currentPage);
 
         if ($sendBody) {
             $this->viewRenderer->render(
-                'admin/composer',
-                // The ComposerViewData params should be related to the blog post.
-                // If it's a new blog post, there shouldn't really be any params.
-                // If it's an existing blog post, the params should be the title, date, and content of it.
-                // I could create a BlogPostViewModel and pass that instead of the three params.
-                // Plus, this needs a csrfToken.
-                new ComposerViewModel(null, null, null),
+                'admin/dashboard',
+                new DashboardViewModel(
+                    csrfToken: $this->session->getCsrfToken(),
+                    blogPostSummaries: $posts,
+                    currentPage: $currentPage,
+                    hasPreviousPage: $currentPage > 1,
+                    hasNextPage: $currentPage < $totalPages,
+                ),
             );
         }
     }
 
-    private function saveBlogPost(): void
+    private function displayNewPost(bool $sendBody): void
     {
         $this->requireAuth();
-        // Not ready yet (did not create BlogPostModel yet)
+        $this->displayComposer($sendBody);
     }
 
-    private function deleteBlogPost(): void
+    private function displayEditPost(bool $sendBody): void
     {
         $this->requireAuth();
-        // Not ready yet (did not create BlogPostModel yet)
+
+        $rawId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        $rawId = $this->validateRawId($rawId);
+
+        $post = $this->blogPostModel->fetchBlogPostById($rawId);
+        if ($post === null) {
+            http_response_code(404);
+            // Should add a header here to redirect to an error page.
+            exit;
+        }
+
+        $this->displayComposer($sendBody, $post);
+    }
+
+    private function displayComposer(bool $sendBody, ?BlogPost $post = null): void
+    {
+        if ($sendBody) {
+            $error = $this->session->flashString('composer_error');
+
+            $this->viewRenderer->render(
+                'admin/composer',
+                new ComposerViewModel(
+                    $this->session->getCsrfToken(),
+                    $post,
+                    $error,
+                ),
+            );
+        }
+    }
+
+    private function insertPost(): void
+    {
+        $this->requireAuth();
+        $this->requireCsrf();
+
+        [$title, $postedAt, $content] = $this->readPostInput(Paths::ROUTE_NEW_POST);
+
+        $this->blogPostModel->insertBlogPost($title, $postedAt, $content);
+
+        header('Location: ' . Paths::ROUTE_ADMIN, true, 303);
+        exit;
+    }
+
+    private function updatePost(): void
+    {
+        $this->requireAuth();
+        $this->requireCsrf();
+
+        $rawId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        $rawId = $this->validateRawId($rawId);
+
+        [$title, $postedAt, $content] = $this->readPostInput(Paths::ROUTE_EDIT_POST . '?id=' . $rawId);
+
+        $this->blogPostModel->updateBlogPost($rawId, $title, $postedAt, $content);
+
+        header('Location: ' . Paths::ROUTE_ADMIN, true, 303);
+        exit;
+    }
+
+    private function deletePost(): void
+    {
+        $this->requireAuth();
+        $this->requireCsrf();
+
+        $rawId = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+        $rawId = $this->validateRawId($rawId);
+
+        $this->blogPostModel->deleteBlogPost($rawId);
+
+        header('Location: ' . Paths::ROUTE_ADMIN, true, 303);
+        exit;
     }
 
     private function displayLogin(bool $sendBody): void
     {
         if ($this->session->getBool('logged_in')) {
-            header('Location: /admin', true, 303);
+            header('Location: ' . Paths::ROUTE_ADMIN, true, 303);
             exit;
         }
 
@@ -103,11 +184,7 @@ final readonly class AdminController extends BaseController
 
     private function authenticate(): void
     {
-        $submittedToken = filter_input(INPUT_POST, 'csrf_token');
-        $submittedToken = is_string($submittedToken) ? $submittedToken : null;
-        if (!$this->session->verifyCsrfToken($submittedToken)) {
-            throw new RuntimeException('CSRF token mismatch.');
-        }
+        $this->requireCsrf();
 
         $password = filter_input(INPUT_POST, 'password');
         $password = is_string($password) ? $password : '';
@@ -124,15 +201,24 @@ final readonly class AdminController extends BaseController
     private function requireAuth(): void
     {
         if (!$this->session->getBool('logged_in')) {
-            header('Location: /admin/login', true, 303);
+            header('Location: ' . Paths::ROUTE_LOGIN, true, 303);
             exit;
+        }
+    }
+
+    private function requireCsrf(): void
+    {
+        $submittedToken = filter_input(INPUT_POST, 'csrf_token');
+        $submittedToken = is_string($submittedToken) ? $submittedToken : null;
+        if (!$this->session->verifyCsrfToken($submittedToken)) {
+            throw new RuntimeException('CSRF token mismatch.');
         }
     }
 
     private function onLoginFailed(string $error): never
     {
         $this->session->set('login_error', $error);
-        header('Location: /admin/login', true, 303);
+        header('Location: ' . Paths::ROUTE_LOGIN, true, 303);
         exit;
     }
 
@@ -142,7 +228,39 @@ final readonly class AdminController extends BaseController
         $this->session->rotateCsrfToken();
         $this->session->set('logged_in', true);
 
-        header('Location: /admin', true, 303);
+        header('Location: ' . Paths::ROUTE_ADMIN, true, 303);
         exit;
+    }
+
+    /**
+     * @return array{string, string, string}
+     */
+    private function readPostInput(string $redirectUrl): array
+    {
+        $title = filter_input(INPUT_POST, 'title');
+        $postedAt = filter_input(INPUT_POST, 'posted_at');
+        $content = filter_input(INPUT_POST, 'content');
+
+        $title = is_string($title) ? trim($title) : '';
+        $postedAt = is_string($postedAt) ? trim($postedAt) : '';
+        $content = is_string($content) ? trim($content) : '';
+
+        if ($title === '' || $postedAt === '' || $content === '') {
+            $this->session->set('composer_error', 'Title, date, and content cannot be empty.');
+            header('Location: ' . $redirectUrl, true, 303);
+            exit;
+        }
+
+        return [$title, $postedAt, $content];
+    }
+
+    private function validateRawId(mixed $rawId): int
+    {
+        if (!is_int($rawId) || $rawId <= 0) {
+            http_response_code(400);
+            // Should add a header here to redirect to an error page.
+            exit;
+        }
+        return $rawId;
     }
 }

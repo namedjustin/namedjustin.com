@@ -20,25 +20,30 @@ final readonly class ViewRenderer
         ?ViewModelInterface $viewModel,
     ): void {
         $viewFile = Paths::view($template);
-        if (!is_file($viewFile)) {
-            throw new RuntimeException("View template not found: {$template}");
-        }
+        $renderView = self::loadRenderer($viewFile);
 
         ob_start();
         try {
-            self::requireTemplate($viewFile, $this->viewContext, $viewModel);
+            $renderView($viewModel);
         } finally {
             $content = ob_get_clean() ?: '';
         }
-        self::requireTemplate(Paths::MASTER, $this->viewContext, $viewModel, $content);
+
+        $renderMaster = self::loadRenderer(Paths::MASTER);
+        $renderMaster($this->viewContext, $content);
     }
 
-    private static function requireTemplate(
-        string $file,
-        ViewContext $viewContext,
-        ?ViewModelInterface $viewModel,
-        string $content = '',
-    ): void {
-        require $file;
+    private static function loadRenderer(string $file): callable
+    {
+        if (!is_file($file)) {
+            throw new RuntimeException("Template file not found: {$file}");
+        }
+
+        $renderer = require $file;
+        if (!is_callable($renderer)) {
+            throw new RuntimeException("Template file must return a callable: {$file}");
+        }
+
+        return $renderer;
     }
 }

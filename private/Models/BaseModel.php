@@ -31,4 +31,22 @@ abstract readonly class BaseModel
 
         return $stmt;
     }
+
+    protected function requireString(mixed $value, string $column): string
+    {
+        if (!is_string($value)) {
+            throw new RuntimeException("Expected string for column '{$column}'");
+        }
+
+        return $value;
+    }
+
+    protected function requireInt(mixed $value, string $column): int
+    {
+        if (!is_numeric($value)) {
+            throw new RuntimeException("Expected int for column '{$column}'");
+        }
+
+        return (int) $value;
+    }
 }

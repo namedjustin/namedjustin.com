@@ -5,17 +5,31 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\ViewRenderer;
+use App\DTO\GamesViewModel;
 use App\Models\GamesModel;
+use Override;
 
-class GamesController extends BaseController
+readonly class GamesController extends BaseController
 {
     public function __construct(
         public ViewRenderer $viewRenderer,
-        private readonly GamesModel $model,
+        private readonly GamesModel $homeModel,
     ) {}
 
-    public function handleRequest(): void
+    #[Override]
+    protected function actions(): array
     {
-        $this->renderView('games/index');
+        return [
+            'index' => [
+                'GET' => $this->index(...),
+            ],
+        ];
+    }
+
+    private function index(bool $sendBody): void
+    {
+        if ($sendBody) {
+            $this->viewRenderer->render('home/index', new GamesViewModel());
+        }
     }
 }

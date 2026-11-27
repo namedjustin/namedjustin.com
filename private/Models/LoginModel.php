@@ -11,7 +11,7 @@ use RuntimeException;
 
 final readonly class LoginModel extends BaseModel
 {
-    private const LOCKOUT_DURATION = 15 * 60;
+    private const int LOCKOUT_DURATION = 15 * 60;
 
     private const string FETCH_LOGIN_ATTEMPTS = <<<'SQL'
         SELECT failed_attempts, last_login_attempt
