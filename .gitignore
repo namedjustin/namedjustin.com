@@ -23,6 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 .php-cs-fixer.cache
+*.code-workspace
 
 # Config files
 private/config/databaseConfig.php
