@@ -10,6 +10,9 @@ use Closure;
 
 final readonly class Route
 {
+    /**
+     * @param Closure(BootstrapData, ViewRenderer): BaseController $factory
+     */
     public function __construct(
         public string $label,
         public bool $showInNav,

@@ -17,6 +17,8 @@ $session->start();
 $config = require Paths::DB_CONFIG;
 $db = new Database($config);
 
+
+/** @var array<string, \App\DTO\Route> $routes */
 $routes = require Paths::ROUTES;
 
 return new BootstrapData(

@@ -13,6 +13,10 @@ return static function (ViewContext $viewContext): void {
         <meta name="description" content="Justin's site" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+        <link
+            rel="stylesheet"
+            href="/styles/style.css?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/styles/style.css') ?>"
+        />
         <title>NamedJustin</title>
     </head>
     <body>
@@ -21,7 +25,7 @@ return static function (ViewContext $viewContext): void {
                 <nav>
                     <?php foreach ($viewContext->navItems as $url => $route): ?>
                         <a
-                            class="button <?= $viewContext->currentRoute === $url ? 'active' : '' ?>"
+                            class="button <?= $viewContext->currentRoute === $route->label ? 'active' : '' ?>"
                             href="<?= htmlspecialchars($url) ?>"
                         >
                             <?= htmlspecialchars($route->label) ?>

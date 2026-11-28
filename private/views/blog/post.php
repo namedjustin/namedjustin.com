@@ -8,19 +8,22 @@ use App\DTO\BlogPostViewModel;
 
 return static function (BlogPostViewModel $viewModel): void {
     ?>
-    <main>
-        <article>
-            <h1>
-                <time datetime="<?= htmlspecialchars($viewModel->postedAt) ?>">
-                    <?= htmlspecialchars(Format::longDate($viewModel->postedAt)) ?>
-                </time>
-                - <?= htmlspecialchars($viewModel->title) ?>
-            </h1>
-
-            <div><?= nl2br(htmlspecialchars($viewModel->content)) ?></div>
+    <main class= "blog">
+        <div class="page-buttons-container">
+            <a class="page-button" href="<?= Paths::ROUTE_BLOG ?>?page=<?= $viewModel->returnPage ?>">Return</a>
+        </div>
+        <article class="blog-posts-container">
+            <div class="blog-post-container">
+                <a class="blog-post-button with-content" href="<?= Paths::ROUTE_BLOG ?>?page=<?= $viewModel->returnPage ?>">
+                    <p class="blog-post-title"><?= htmlspecialchars($viewModel->title) ?></p>
+                    <span class="blog-post-separator">-</span>
+                    <time class="blog-post-date" datetime="<?= htmlspecialchars($viewModel->postedAt) ?>">
+                        <?= htmlspecialchars(Format::longDate($viewModel->postedAt)) ?>
+                    </time>
+                </a>
+            </div>
+            <div class="blog-post-content"><?= nl2br(htmlspecialchars($viewModel->content)) ?></div>
         </article>
-
-        <a href="<?= Paths::ROUTE_BLOG ?>?page=<?= $viewModel->returnPage ?>">Return</a>
     </main>
     <?php
 };

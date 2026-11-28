@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Database;
 use App\Core\Paths;
 use App\Core\Session;
 use App\Core\ViewRenderer;
@@ -65,6 +66,8 @@ final readonly class AdminController extends BaseController
         $posts = $this->blogPostModel->fetchBlogPostSummaries($currentPage);
 
         if ($sendBody) {
+            $error = $this->session->flashString('dashboard_error');
+
             $this->viewRenderer->render(
                 'admin/dashboard',
                 new DashboardViewModel(
@@ -73,6 +76,7 @@ final readonly class AdminController extends BaseController
                     currentPage: $currentPage,
                     hasPreviousPage: $currentPage > 1,
                     hasNextPage: $currentPage < $totalPages,
+                    error: $error,
                 ),
             );
         }
@@ -93,8 +97,8 @@ final readonly class AdminController extends BaseController
 
         $post = $this->blogPostModel->fetchBlogPostById($rawId);
         if ($post === null) {
-            http_response_code(404);
-            // Should add a header here to redirect to an error page.
+            $this->session->set('dashboard_error', 'The selected blog post no longer exists.');
+            header('Location: ' . Paths::ROUTE_ADMIN, true, 303);
             exit;
         }
 
@@ -124,7 +128,13 @@ final readonly class AdminController extends BaseController
 
         [$title, $postedAt, $content] = $this->readPostInput(Paths::ROUTE_NEW_POST);
 
-        $this->blogPostModel->insertBlogPost($title, $postedAt, $content);
+        $result = $this->blogPostModel->insertBlogPost($title, $postedAt, $content);
+
+        if ($result === Database::ERROR_DUPLICATE_ENTRY) {
+            $this->session->set('composer_error', 'A blog post already exists for that date.');
+            header('Location: ' . Paths::ROUTE_NEW_POST, true, 303);
+            exit;
+        }
 
         header('Location: ' . Paths::ROUTE_ADMIN, true, 303);
         exit;
@@ -138,9 +148,16 @@ final readonly class AdminController extends BaseController
         $rawId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
         $rawId = $this->validateRawId($rawId);
 
-        [$title, $postedAt, $content] = $this->readPostInput(Paths::ROUTE_EDIT_POST . '?id=' . $rawId);
+        $editUrl = Paths::ROUTE_EDIT_POST . '?id=' . $rawId;
+        [$title, $postedAt, $content] = $this->readPostInput($editUrl);
 
-        $this->blogPostModel->updateBlogPost($rawId, $title, $postedAt, $content);
+        $result = $this->blogPostModel->updateBlogPost($rawId, $title, $postedAt, $content);
+
+        if ($result === Database::ERROR_DUPLICATE_ENTRY) {
+            $this->session->set('composer_error', 'A blog post already exists for that date.');
+            header('Location: ' . $editUrl, true, 303);
+            exit;
+        }
 
         header('Location: ' . Paths::ROUTE_ADMIN, true, 303);
         exit;
@@ -258,7 +275,6 @@ final readonly class AdminController extends BaseController
     {
         if (!is_int($rawId) || $rawId <= 0) {
             http_response_code(400);
-            // Should add a header here to redirect to an error page.
             exit;
         }
         return $rawId;

@@ -34,7 +34,7 @@ return [
     Paths::ROUTE_HOME => Route::nav('Home', fn(BootstrapData $app, ViewRenderer $vr) => new HomeController($vr, new HomeModel(($app->db)())), 'index'),
     Paths::ROUTE_GAMES => Route::nav('Games', fn(BootstrapData $app, ViewRenderer $vr) => new GamesController($vr, new GamesModel(($app->db)())), 'index'),
     Paths::ROUTE_BLOG => Route::nav('Blog', $makeBlogController, 'index'),
-    Paths::ROUTE_DAILY => Route::nav('Daily', fn(BootstrapData $app, ViewRenderer $vr) => new DailyController($vr, new DailyModel(($app->db)())), 'index'),
+    //Paths::ROUTE_DAILY => Route::nav('Daily', fn(BootstrapData $app, ViewRenderer $vr) => new DailyController($vr, new DailyModel(($app->db)())), 'index'),
 
     // Blog
     Paths::ROUTE_BLOG_POST => Route::hidden('Blog', $makeBlogController, 'show'),

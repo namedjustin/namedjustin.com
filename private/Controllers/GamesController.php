@@ -13,7 +13,7 @@ readonly class GamesController extends BaseController
 {
     public function __construct(
         public ViewRenderer $viewRenderer,
-        private readonly GamesModel $homeModel,
+        private readonly GamesModel $gamesModel,
     ) {}
 
     #[Override]
@@ -29,7 +29,7 @@ readonly class GamesController extends BaseController
     private function index(bool $sendBody): void
     {
         if ($sendBody) {
-            $this->viewRenderer->render('home/index', new GamesViewModel());
+            $this->viewRenderer->render('games/index', new GamesViewModel());
         }
     }
 }

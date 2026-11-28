@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Core\Database;
 use App\DTO\BlogPost;
 use App\DTO\BlogPostSummary;
 use PDO;
+use PDOException;
 
 final readonly class BlogPostModel extends BaseModel
 {
@@ -109,13 +111,22 @@ final readonly class BlogPostModel extends BaseModel
         string $title,
         string $postedAt,
         string $content,
-    ): void {
+    ): int {
         $stmt = $this->prepare(self::INSERT_BLOG_POST);
 
         $stmt->bindValue(':title', $title);
         $stmt->bindValue(':posted_at', $postedAt);
         $stmt->bindValue(':content', $content);
-        $stmt->execute();
+
+        try {
+            $stmt->execute();
+            return Database::SUCCESS;
+        } catch (PDOException $ex) {
+            if (Database::isDuplicateEntry($ex)) {
+                return Database::ERROR_DUPLICATE_ENTRY;
+            }
+            throw $ex;
+        }
     }
 
     public function updateBlogPost(
@@ -123,14 +134,23 @@ final readonly class BlogPostModel extends BaseModel
         string $title,
         string $postedAt,
         string $content,
-    ): void {
+    ): int {
         $stmt = $this->prepare(self::UPDATE_BLOG_POST);
 
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->bindValue(':title', $title);
         $stmt->bindValue(':posted_at', $postedAt);
         $stmt->bindValue(':content', $content);
-        $stmt->execute();
+
+        try {
+            $stmt->execute();
+            return Database::SUCCESS;
+        } catch (PDOException $ex) {
+            if (Database::isDuplicateEntry($ex)) {
+                return Database::ERROR_DUPLICATE_ENTRY;
+            }
+            throw $ex;
+        }
     }
 
     public function deleteBlogPost(int $id): void
