@@ -2,7 +2,7 @@ NamedJustin.com source code.
 
 Requirements
 - Web server with PHP support
-- PHP with the PDO MySQL extension enabled
+- PHP with the PDO MySQL extension and Composer.
 
 Setup
 - Copy `private/config/database.example.php` to `private/config/database.php` and configure it.
