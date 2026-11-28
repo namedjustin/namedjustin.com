@@ -1,19 +1,26 @@
 <?php
 
-namespace NamedJustin\Core;
+declare(strict_types=1);
 
-readonly class ViewContext
+namespace App\Core;
+
+use App\DTO\Route;
+
+final readonly class ViewContext
 {
+    /** @var array<string, Route> */
     public array $navItems;
 
+    /**
+     * @param array<string, Route> $routes
+     */
     public function __construct(
-        public array $manifest,
         array $routes,
         public string $currentRoute,
     ) {
         $this->navItems = array_filter(
             $routes,
-            fn(array $route) => $route['showInNav'] ?? false
+            fn(Route $route) => $route->showInNav,
         );
     }
 }

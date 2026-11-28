@@ -1,7 +1,27 @@
 {
-	"folders": [
-		{
-			"path": "."
-		}
-	]
+    "folders": [
+        {
+            "path": "."
+        }
+    ],
+    "settings": {
+        "intelephense.codeLens.implementations.enable": true,
+        "intelephense.codeLens.overrides.enable": true,
+        "intelephense.codeLens.parent.enable": true,
+        "intelephense.codeLens.references.enable": true,
+        "intelephense.codeLens.usages.enable": true,
+        "intelephense.completion.propertyCase": "camel",
+        "intelephense.completion.suggestObjectOperatorStaticMethods": false,
+        "intelephense.diagnostics.relaxedTypeCheck": false,
+        "intelephense.diagnostics.noMixedTypeCheck": false,
+        "intelephense.diagnostics.strictTypes": true,
+        "intelephense.rename.namespaceMode": "all",
+        "php-cs-fixer.allowRisky": true,
+        "php-cs-fixer.toolPath": "C:/Users/JUSTIN~2/.vscode/extensions/mansoorkhan96.php-cs-fixer-1.1.1/php-cs-fixer.phar",
+        "php-cs-fixer.rules": "@PER-CS,declare_strict_types",
+        "[php]": {
+            "editor.defaultFormatter": "mansoorkhan96.php-cs-fixer",
+            "editor.formatOnSave": true
+        }
+    }
 }

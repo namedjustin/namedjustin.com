@@ -1,9 +1,22 @@
 <?php
 
-require dirname(__DIR__) . '/partials/header.php';
+declare(strict_types=1);
 
-require $viewFile;
+use App\Core\Paths;
+use App\Core\ViewContext;
 
-echo $tags;
+return static function (
+    ViewContext $context,
+    string $content,
+): void {
+    $renderHeader = require Paths::HEADER;
+    if (!is_callable($renderHeader)) {
+        throw new RuntimeException('Header template must return a callable.');
+    }
 
-require dirname(__DIR__) . '/partials/footer.php';
+    $renderHeader($context);
+
+    echo $content;
+
+    require Paths::FOOTER;
+};
