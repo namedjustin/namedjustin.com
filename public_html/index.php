@@ -6,9 +6,11 @@ use App\Core\ViewContext;
 use App\Core\ViewRenderer;
 use App\DTO\BootstrapData;
 
+/* DEBUG
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
+*/
 
 if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD', 'POST'], true)) {
     http_response_code(405);
