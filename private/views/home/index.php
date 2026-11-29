@@ -7,7 +7,7 @@ use App\DTO\HomeViewModel;
 return static function (HomeViewModel $viewModel): void {
     ?>
     <main class="home">
-        <h3>I'm a software developer. Here are my projects.</h3>
+        <h3>I'm a software engineer. Here are my projects.</h3>
         <hr>
         <div class="home-item">
             <h3>NamedJustin.com</h3>

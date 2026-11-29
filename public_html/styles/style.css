@@ -252,15 +252,20 @@ main {
 
 /* Blog */
 .blog {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
   padding: 8px 25%;
+}
+
+.blog::after {
+  content: "";
+  grid-row: 3;
 }
 
 .blog-posts-container {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  grid-row: 2;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -327,6 +332,8 @@ main {
 
 .page-buttons-container {
   display: flex;
+  grid-row: 1;
+  align-items: center;
   padding: 8px;
   justify-content: center;
   gap: 64px;
