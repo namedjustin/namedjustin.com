@@ -67,29 +67,64 @@ footer {
 main {
   display: flex;
   background-color: var(--content-background-color);
-  flex: 1;
 }
 
 /* Home */
 .home {
+  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
+  padding: 8px;
+  gap: 2px;
   
+  hr {
+    align-self: stretch;
+    margin-inline: 0;
+    color: var(--root-background-color);
+  }
+
+  h3 {
+    margin: 0;
+    padding: 0;
+    text-align: right;
+  }
+
   p {
     margin: 0;
-    padding: 8px;
-    text-align: center;
+    padding: 0px;
+    text-align: left;
+  }
+
+  .home-item {
+    display: grid;
+    grid-template-columns: 256px 1fr;
+    align-items: center;
+    gap: 16px;
+
+    .description {
+      text-align: left;
+    }
   }
 }
 
 /* Games */
-.game {
-  display: grid;
-  grid-template-columns: 256px 1fr;
+.games {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 8px;
+  gap: 2px;
   
-  .description {
-    text-align: left;
+  .game-item {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 256px 1fr;
+    
+    .description {
+      text-align: left;
+    }
   }
 }
 
@@ -219,7 +254,6 @@ main {
 .blog {
   display: flex;
   flex-direction: column;
-  flex: 1;
   padding: 8px 25%;
 }
 

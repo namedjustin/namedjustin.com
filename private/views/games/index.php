@@ -6,8 +6,8 @@ use App\DTO\GamesViewModel;
 
 return static function (GamesViewModel $viewModel): void {
     ?>
-    <main>
-        <div class="game">
+    <main class="games">
+        <div class="game-item">
             <a href="https://store.steampowered.com/app/3087590/ff_link/">
                 <img src="/assets/images/fflink/banner_small.png">
             </a>
