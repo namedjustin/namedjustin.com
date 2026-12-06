@@ -1,7 +1,25 @@
 :root {
   --content-background-color: #ffffff;
   --root-background-color: #facdfd;
+  --hovered-link-color: #af4bb6;
   background-color: var(--root-background-color);
+}
+
+a {
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+
+  &:hover {
+    color: var(--hovered-link-color);
+  }
+}
+
+.github-icon {
+  width: 1em;
+  height: auto;
 }
 
 body {
@@ -75,6 +93,7 @@ main {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
+  margin-inline: 64px;
   padding: 8px;
   gap: 2px;
   
@@ -98,13 +117,22 @@ main {
 
   .home-item {
     display: grid;
-    grid-template-columns: 256px 1fr;
+    width: 100%;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 2fr) minmax(0, 1fr);
     align-items: center;
-    gap: 16px;
+    gap: 32px;
+
+    h3 {
+      text-align: right;
+    }
 
     .description {
-      text-align: left;
+      text-align: center;
     }
+  }
+
+  .home-item + .home-item {
+    margin-top: 16px;
   }
 }
 
@@ -252,15 +280,20 @@ main {
 
 /* Blog */
 .blog {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
   padding: 8px 25%;
+}
+
+.blog::after {
+  content: "";
+  grid-row: 3;
 }
 
 .blog-posts-container {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  grid-row: 2;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -327,6 +360,8 @@ main {
 
 .page-buttons-container {
   display: flex;
+  grid-row: 1;
+  align-items: center;
   padding: 8px;
   justify-content: center;
   gap: 64px;
