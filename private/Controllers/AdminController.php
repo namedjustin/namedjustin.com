@@ -11,10 +11,17 @@ use App\Core\ViewRenderer;
 use App\DTO\BlogPost;
 use App\DTO\ComposerViewModel;
 use App\DTO\DashboardViewModel;
+use App\DTO\GameItem;
+use App\DTO\GamesPageContent;
+use App\DTO\HomePageContent;
+use App\DTO\HomeProject;
 use App\DTO\LoginViewModel;
+use App\DTO\SitePagesViewModel;
 use App\Enums\LoginResult;
 use App\Models\BlogPostModel;
 use App\Models\LoginModel;
+use App\Models\SiteContentModel;
+use InvalidArgumentException;
 use Override;
 use RuntimeException;
 
@@ -23,6 +30,7 @@ final readonly class AdminController extends BaseController
     public function __construct(
         private ViewRenderer $viewRenderer,
         private BlogPostModel $blogPostModel,
+        private SiteContentModel $siteContentModel,
         private LoginModel $loginModel,
         private Session $session,
     ) {}
@@ -33,6 +41,10 @@ final readonly class AdminController extends BaseController
         return [
             'dashboard' => [
                 'GET' => $this->displayDashboard(...),
+            ],
+            'pages' => [
+                'GET' => $this->displayPages(...),
+                'POST' => $this->savePages(...),
             ],
             'newPost' => [
                 'GET' => $this->displayNewPost(...),
@@ -80,6 +92,43 @@ final readonly class AdminController extends BaseController
                 ),
             );
         }
+    }
+
+    private function displayPages(bool $sendBody): void
+    {
+        $this->requireAuth();
+
+        if ($sendBody) {
+            $this->viewRenderer->render(
+                'admin/pages',
+                new SitePagesViewModel(
+                    csrfToken: $this->session->getCsrfToken(),
+                    home: $this->siteContentModel->fetchHomePageContent(),
+                    games: $this->siteContentModel->fetchGamesPageContent(),
+                    error: $this->session->flashString('pages_error'),
+                    success: $this->session->flashString('pages_success'),
+                ),
+            );
+        }
+    }
+
+    private function savePages(): void
+    {
+        $this->requireAuth();
+        $this->requireCsrf();
+
+        try {
+            [$home, $games] = $this->readPagesInput();
+        } catch (InvalidArgumentException $exception) {
+            $this->session->set('pages_error', $exception->getMessage());
+            header('Location: ' . Paths::ROUTE_EDIT_PAGES, true, 303);
+            exit;
+        }
+
+        $this->siteContentModel->savePageContent($home, $games);
+        $this->session->set('pages_success', 'Page content saved.');
+        header('Location: ' . Paths::ROUTE_EDIT_PAGES, true, 303);
+        exit;
     }
 
     private function displayNewPost(bool $sendBody): void
@@ -278,5 +327,103 @@ final readonly class AdminController extends BaseController
             exit;
         }
         return $rawId;
+    }
+
+    /**
+     * @return array{HomePageContent, GamesPageContent}
+     */
+    private function readPagesInput(): array
+    {
+        $intro = $this->readRequiredText($_POST['home_intro'] ?? null, 'Home intro', 500);
+        $rawProjects = $_POST['home_projects'] ?? [];
+        $rawGames = $_POST['games'] ?? [];
+
+        if (!is_array($rawProjects) || !is_array($rawGames)) {
+            throw new InvalidArgumentException('Page content has an invalid number of entries.');
+        }
+
+        $projects = [];
+        foreach ($rawProjects as $project) {
+            if (!is_array($project)) {
+                throw new InvalidArgumentException('A home project entry is invalid.');
+            }
+
+            $title = $this->readRequiredText($project['title'] ?? null, 'Project title', 255);
+            $url = $this->readWebUrl($project['url'] ?? null, 'Project URL');
+            $description = $this->readRequiredText($project['description'] ?? null, 'Project description', 5000);
+            $sourceUrl = $this->readOptionalWebUrl($project['source_url'] ?? null, 'Project source URL');
+
+            $projects[] = new HomeProject($title, $url, $description, $sourceUrl);
+        }
+
+        $games = [];
+        foreach ($rawGames as $game) {
+            if (!is_array($game)) {
+                throw new InvalidArgumentException('A game entry is invalid.');
+            }
+
+            $url = $this->readWebUrl($game['url'] ?? null, 'Game URL');
+            $image = $this->readImagePath($game['image'] ?? null);
+            $description = $this->readRequiredText($game['description'] ?? null, 'Game description', 5000);
+
+            $games[] = new GameItem($url, $image, $description);
+        }
+
+        return [
+            new HomePageContent($intro, $projects),
+            new GamesPageContent($games),
+        ];
+    }
+
+    private function readRequiredText(mixed $value, string $label, int $maxLength): string
+    {
+        if (!is_string($value)) {
+            throw new InvalidArgumentException("{$label} is required.");
+        }
+
+        $value = trim($value);
+        if ($value === '' || strlen($value) > $maxLength) {
+            throw new InvalidArgumentException("{$label} must be between 1 and {$maxLength} characters.");
+        }
+
+        return $value;
+    }
+
+    private function readWebUrl(mixed $value, string $label): string
+    {
+        if (!is_string($value)) {
+            throw new InvalidArgumentException("{$label} must be a valid HTTP or HTTPS URL.");
+        }
+
+        $value = trim($value);
+        $scheme = strtolower((string) parse_url($value, PHP_URL_SCHEME));
+        if (filter_var($value, FILTER_VALIDATE_URL) === false || !in_array($scheme, ['http', 'https'], true)) {
+            throw new InvalidArgumentException("{$label} must be a valid HTTP or HTTPS URL.");
+        }
+
+        return $value;
+    }
+
+    private function readOptionalWebUrl(mixed $value, string $label): string
+    {
+        if (!is_string($value)) {
+            throw new InvalidArgumentException("{$label} must be a valid HTTP or HTTPS URL.");
+        }
+
+        return trim($value) === '' ? '' : $this->readWebUrl($value, $label);
+    }
+
+    private function readImagePath(mixed $value): string
+    {
+        if (!is_string($value)) {
+            throw new InvalidArgumentException('Game image must be a local path or HTTP/HTTPS URL.');
+        }
+
+        $value = trim($value);
+        if (str_starts_with($value, '/') && !str_starts_with($value, '//') && !str_contains($value, '..')) {
+            return $value;
+        }
+
+        return $this->readWebUrl($value, 'Game image URL');
     }
 }

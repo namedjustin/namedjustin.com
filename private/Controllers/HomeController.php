@@ -6,14 +6,14 @@ namespace App\Controllers;
 
 use App\Core\ViewRenderer;
 use App\DTO\HomeViewModel;
-use App\Models\HomeModel;
+use App\Models\SiteContentModel;
 use Override;
 
 readonly class HomeController extends BaseController
 {
     public function __construct(
         public ViewRenderer $viewRenderer,
-        private readonly HomeModel $homeModel,
+        private readonly SiteContentModel $siteContentModel,
     ) {}
 
     #[Override]
@@ -29,7 +29,8 @@ readonly class HomeController extends BaseController
     private function index(bool $sendBody): void
     {
         if ($sendBody) {
-            $this->viewRenderer->render('home/index', new HomeViewModel());
+            $content = $this->siteContentModel->fetchHomePageContent();
+            $this->viewRenderer->render('home/index', new HomeViewModel($content));
         }
     }
 }

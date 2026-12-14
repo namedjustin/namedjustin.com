@@ -16,4 +16,12 @@ final class Format
 
         return $date instanceof DateTimeImmutable ? $date->format('F j, Y') : $isoDate;
     }
+
+    public static function escapeHtml(string $value): string
+    {
+        return htmlspecialchars(
+            string: $value,
+            encoding: 'UTF-8',
+        );
+    }
 }

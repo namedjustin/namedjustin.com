@@ -3,13 +3,14 @@
 declare(strict_types=1);
 
 use App\Core\Paths;
+use App\Core\Format;
 use App\DTO\DashboardViewModel;
 
 return static function (DashboardViewModel $viewModel): void {
     ?>
     <main class="dashboard">
         <?php if ($viewModel->error !== null): ?>
-            <p class="error"><?= htmlspecialchars($viewModel->error, ENT_QUOTES, 'UTF-8') ?></p>
+            <p class="error"><?= Format::escapeHtml($viewModel->error) ?></p>
         <?php endif; ?>
         <form>
             <ul class="admin-blog-summaries">
@@ -17,8 +18,8 @@ return static function (DashboardViewModel $viewModel): void {
                     <li>
                         <label>
                             <input type="radio" name="id" value="<?= $blogPostSummary->id ?>" required>
-                            <time><?= htmlspecialchars($blogPostSummary->postedAt) ?>: </time>
-                            <span><?= htmlspecialchars($blogPostSummary->title) ?></span>
+                            <time><?= Format::escapeHtml($blogPostSummary->postedAt) ?>: </time>
+                            <span><?= Format::escapeHtml($blogPostSummary->title) ?></span>
                         </label>
                     </li>
                 <?php endforeach; ?>
@@ -26,6 +27,7 @@ return static function (DashboardViewModel $viewModel): void {
             <aside class="admin-controls">
                 <div class="post-buttons-container">
                     <a class="page-button" href="<?= Paths::ROUTE_NEW_POST ?>">New Post</a>
+                    <a class="page-button" href="<?= Paths::ROUTE_EDIT_PAGES ?>">Edit Home &amp; Games</a>
                     <button
                         type="submit"
                         class="page-button"
@@ -38,7 +40,7 @@ return static function (DashboardViewModel $viewModel): void {
                         type="submit"
                         class="page-button"
                         name="csrf_token"
-                        value="<?= htmlspecialchars($viewModel->csrfToken) ?>"
+                        value="<?= Format::escapeHtml($viewModel->csrfToken) ?>"
                         formaction="<?= Paths::ROUTE_DELETE_POST ?>"
                         formmethod="POST"
                     >

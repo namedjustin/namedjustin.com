@@ -6,5 +6,7 @@ namespace App\DTO;
 
 final readonly class GamesViewModel implements ViewModelInterface
 {
-    public function __construct() {}
+    public function __construct(
+        public GamesPageContent $content,
+    ) {}
 }

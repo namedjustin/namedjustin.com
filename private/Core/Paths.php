@@ -29,6 +29,7 @@ final class Paths
     public const ROUTE_BLOG_POST = self::ROUTE_BLOG . '/post';
 
     public const ROUTE_ADMIN = '/admin';
+    public const ROUTE_EDIT_PAGES = self::ROUTE_ADMIN . '/pages';
     public const ROUTE_EDIT_POST = self::ROUTE_ADMIN . '/composer/edit';
     public const ROUTE_NEW_POST = self::ROUTE_ADMIN . '/composer/new';
     public const ROUTE_DELETE_POST = self::ROUTE_ADMIN . '/delete';
