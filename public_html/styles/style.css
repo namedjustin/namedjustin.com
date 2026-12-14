@@ -247,8 +247,62 @@ main {
   }
 }
 
+.site-pages-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+
+  form, section, .page-entry-list, .page-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  section {
+    border-top: 1px solid lightgray;
+    padding-top: 8px;
+  }
+
+  h2, h3, h4, p {
+    margin: 0;
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  input, textarea {
+    max-width: 100%;
+  }
+
+  textarea {
+    min-height: 80px;
+    resize: vertical;
+  }
+
+  .page-entry {
+    border: 1px solid lightgray;
+    border-radius: 4px;
+    padding: 12px;
+  }
+
+  .remove-entry {
+    align-self: flex-start;
+  }
+}
+
 .error {
   color: red;
+  margin: 0;
+  padding: 8px;
+  text-align: center;
+}
+
+.success {
+  color: green;
   margin: 0;
   padding: 8px;
   text-align: center;

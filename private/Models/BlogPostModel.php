@@ -17,25 +17,25 @@ final readonly class BlogPostModel extends BaseModel
     private const string FETCH_POST_COUNT = <<<'SQL'
         SELECT COUNT(*) AS post_count
         FROM blog_posts
-    SQL;
+        SQL;
 
     private const string FETCH_BLOG_POST_BY_ID = <<<'SQL'
         SELECT title, content, posted_at
         FROM blog_posts
         WHERE id = :id
-    SQL;
+        SQL;
 
     private const string FETCH_BLOG_POST_SUMMARIES = <<<'SQL'
         SELECT id, title, posted_at
         FROM blog_posts
         ORDER BY posted_at DESC
         LIMIT :limit OFFSET :offset
-    SQL;
+        SQL;
 
     private const string INSERT_BLOG_POST = <<<'SQL'
         INSERT INTO blog_posts (title, content, posted_at)
         VALUES (:title, :content, :posted_at)
-    SQL;
+        SQL;
 
     private const string UPDATE_BLOG_POST = <<<'SQL'
         UPDATE blog_posts
@@ -43,12 +43,12 @@ final readonly class BlogPostModel extends BaseModel
             content = :content,
             posted_at = :posted_at
         WHERE id = :id
-    SQL;
+        SQL;
 
     private const string DELETE_BLOG_POST = <<<'SQL'
         DELETE FROM blog_posts
         WHERE id = :id
-    SQL;
+        SQL;
 
     public function fetchPostCount(): int
     {

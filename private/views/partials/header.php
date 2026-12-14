@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Core\ViewContext;
+use App\Core\Format;
 
 return static function (ViewContext $viewContext): void {
     ?>
@@ -26,9 +27,9 @@ return static function (ViewContext $viewContext): void {
                     <?php foreach ($viewContext->navItems as $url => $route): ?>
                         <a
                             class="button <?= $viewContext->currentRoute === $route->label ? 'active' : '' ?>"
-                            href="<?= htmlspecialchars($url) ?>"
+                            href="<?= Format::escapeHtml($url) ?>"
                         >
-                            <?= htmlspecialchars($route->label) ?>
+                            <?= Format::escapeHtml($route->label) ?>
                         </a>
                     <?php endforeach; ?>
                 </nav>

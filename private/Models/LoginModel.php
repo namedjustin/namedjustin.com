@@ -17,7 +17,7 @@ final readonly class LoginModel extends BaseModel
         SELECT failed_attempts, last_login_attempt
         FROM login_attempts
         WHERE id = 1
-    SQL;
+        SQL;
 
     private const string FETCH_LOGIN_ATTEMPTS_LOCKED = self::FETCH_LOGIN_ATTEMPTS . ' FOR UPDATE';
 
@@ -25,7 +25,7 @@ final readonly class LoginModel extends BaseModel
         SELECT password_hash
         FROM admin_credentials
         LIMIT 1
-    SQL;
+        SQL;
 
     private const string UPDATE_FAILED_ATTEMPTS = <<<'SQL'
         UPDATE login_attempts
@@ -33,7 +33,7 @@ final readonly class LoginModel extends BaseModel
             failed_attempts = :failed_attempts,
             last_login_attempt = UNIX_TIMESTAMP()
         WHERE id = 1
-    SQL;
+        SQL;
 
     public function verifyCredentials(string $inputPassword): LoginResult
     {

@@ -23,6 +23,13 @@ $connection->exec("
 ");
 
 $connection->exec("
+    CREATE TABLE IF NOT EXISTS site_pages (
+        page_key VARCHAR(16) PRIMARY KEY,
+        content_json LONGTEXT NOT NULL
+    ) ENGINE=InnoDB;
+");
+
+$connection->exec("
     CREATE TABLE IF NOT EXISTS login_attempts (
         id TINYINT UNSIGNED PRIMARY KEY CHECK (id = 1),
         failed_attempts INT UNSIGNED NOT NULL,
@@ -31,8 +38,8 @@ $connection->exec("
 ");
 
 $connection->exec("
-    INSERT IGNORE INTO login_attempts (id, failed_attempts, locked_at)
-    VALUES (1, 0, NULL)
+    INSERT IGNORE INTO login_attempts (id, failed_attempts, last_login_attempt)
+    VALUES (1, 0, 0)
 ");
 
 $connection->exec("

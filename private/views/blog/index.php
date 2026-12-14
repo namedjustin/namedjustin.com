@@ -27,10 +27,10 @@ return static function (BlogIndexViewModel $viewModel): void {
             <?php foreach ($viewModel->blogPostSummaries as $blogPostSummary): ?>
                 <li class="blog-post-container">
                     <a class="blog-post-button" href="<?= Paths::ROUTE_BLOG_POST ?>?id=<?= $blogPostSummary->id ?>&amp;page=<?= $viewModel->currentPage ?>">
-                        <p class="blog-post-title"><?= htmlspecialchars($blogPostSummary->title) ?></p>
+                        <p class="blog-post-title"><?= Format::escapeHtml($blogPostSummary->title) ?></p>
                         <span class="blog-post-separator">-</span>
-                        <time class="blog-post-date" datetime="<?= htmlspecialchars($blogPostSummary->postedAt) ?>">
-                            <?= htmlspecialchars(Format::longDate($blogPostSummary->postedAt)) ?>
+                        <time class="blog-post-date" datetime="<?= Format::escapeHtml($blogPostSummary->postedAt) ?>">
+                            <?= Format::escapeHtml(Format::longDate($blogPostSummary->postedAt)) ?>
                         </time>
                     </a>
                 </li>
