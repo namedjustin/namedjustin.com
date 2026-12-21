@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Core\Format;
 use App\Core\Paths;
 use App\DTO\BlogPostViewModel;
+use App\Formatters\BlogContentFormatter;
 
 return static function (BlogPostViewModel $viewModel): void {
     ?>
@@ -22,7 +23,7 @@ return static function (BlogPostViewModel $viewModel): void {
                     </time>
                 </a>
             </div>
-            <div class="blog-post-content"><?= nl2br(Format::escapeHtml($viewModel->content)) ?></div>
+            <div class="blog-post-content"><?= nl2br(BlogContentFormatter::formatContent($viewModel->content)) ?></div>
         </article>
     </main>
     <?php
